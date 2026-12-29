@@ -76,7 +76,6 @@ Severity: Medium
 Priority: Medium
 Status: Open
 Test Case: TC-009
-
 Description:
 42 films exist in the film table with zero inventory copies in the inventory table. These films appear in the catalog but cannot be rented, creating a poor user experience.
 
