@@ -1,5 +1,7 @@
 Database Schema Overview - Sakila Database
 Document Information
+
+
 Project: P5 - Database SQL Testing
 Author: Patibandla Yugala ETL Test Engineer
 Database: MySQL 8.0.45 - sakila
