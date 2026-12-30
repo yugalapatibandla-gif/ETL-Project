@@ -1,0 +1,213 @@
+
+name: ETL Project - CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: etl-project-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-project:
+    name: Validate ETL Testing Project
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Display project details
+      - name: Project Information
+        run: |
+          echo "======================================"
+          echo "ETL PROJECT - CI PIPELINE"
+          echo "======================================"
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Commit: $GITHUB_SHA"
+          echo "Triggered by: $GITHUB_EVENT_NAME"
+          echo "======================================"
+
+      # 3. Validate project folder structure
+      - name: Validate Project Structure
+        shell: bash
+        run: |
+          echo "Checking project folders..."
+
+          required_paths=(
+            "README.md"
+            "bugs"
+            "documentation"
+            "images"
+            "test-cases"
+            "test-results/Screenshots"
+          )
+
+          failed=0
+
+          for path in "${required_paths[@]}"; do
+            if [ -e "$path" ]; then
+              echo "PASS: $path exists"
+            else
+              echo "::error::Missing required path: $path"
+              failed=1
+            fi
+          done
+
+          if [ "$failed" -ne 0 ]; then
+            echo "Project structure validation failed."
+            exit 1
+          fi
+
+          echo "Project structure validation passed."
+
+      # 4. Set up Python for YAML validation
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      # 5. Install YAML validator
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install PyYAML
+
+      # 6. Validate YAML files
+      - name: Validate YAML Files
+        shell: bash
+        run: |
+          echo "Starting YAML validation..."
+
+          python - <<'PY'
+          import yaml
+          from pathlib import Path
+
+          excluded = {".git", ".venv", "venv", "node_modules"}
+
+          files = [
+              p for p in Path(".").rglob("*")
+              if p.is_file()
+              and p.suffix.lower() in (".yaml", ".yml")
+              and not excluded.intersection(p.parts)
+          ]
+
+          if not files:
+              print("WARNING: No YAML files found.")
+          else:
+              for file in files:
+                  print(f"Checking: {file}")
+
+                  try:
+                      with file.open(encoding="utf-8") as stream:
+                          yaml.compose(stream)
+                      print(f"PASS: {file}")
+                  except yaml.YAMLError as error:
+                      print(f"FAIL: {file}")
+                      print(error)
+                      raise SystemExit(1)
+
+          print("YAML validation completed.")
+          PY
+
+      # 7. Validate Markdown documentation
+      - name: Validate Markdown Files
+        shell: bash
+        run: |
+          echo "Checking Markdown documentation..."
+
+          python - <<'PY'
+          from pathlib import Path
+
+          excluded = {".git", ".venv", "venv", "node_modules"}
+
+          files = [
+              p for p in Path(".").rglob("*.md")
+              if p.is_file()
+              and not excluded.intersection(p.parts)
+          ]
+
+          if not files:
+              raise SystemExit("FAIL: No Markdown files found.")
+
+          for file in files:
+              if file.stat().st_size == 0:
+                  raise SystemExit(f"FAIL: Empty Markdown file: {file}")
+
+              print(f"PASS: {file}")
+
+          print(f"SUCCESS: Validated {len(files)} Markdown files.")
+          PY
+
+      # 8. Check SQL test scripts
+      - name: Validate SQL Test Files
+        shell: bash
+        run: |
+          echo "Searching for SQL test scripts..."
+
+          python - <<'PY'
+          from pathlib import Path
+
+          excluded = {".git", ".venv", "venv", "node_modules"}
+
+          files = [
+              p for p in Path(".").rglob("*.sql")
+              if p.is_file()
+              and not excluded.intersection(p.parts)
+          ]
+
+          if not files:
+              print("WARNING: No standalone SQL files found.")
+              print("SQL queries may be documented in Markdown files.")
+          else:
+              for file in files:
+                  if file.stat().st_size == 0:
+                      raise SystemExit(f"FAIL: Empty SQL file: {file}")
+
+                  print(f"PASS: {file}")
+
+              print(f"SUCCESS: Found {len(files)} non-empty SQL files.")
+          PY
+
+      # 9. Display repository contents
+      - name: Display Repository Structure
+        if: always()
+        run: |
+          echo "Repository file listing:"
+          find . -maxdepth 4 -type f \
+            -not -path "./.git/*" | sort
+
+      # 10. Pipeline execution summary
+      - name: Generate Pipeline Summary
+        if: always()
+        shell: bash
+        run: |
+          echo "# ETL Project - CI Pipeline Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Repository: $GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Branch: $GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Workflow status: **${{ job.status }}**" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "All configured project validation steps passed." >> "$GITHUB_STEP_SUMMARY"
+            echo "CI pipeline completed successfully." 
+          else
+            echo "::error::CI pipeline failed. Review the failed step logs above."
+          fi
