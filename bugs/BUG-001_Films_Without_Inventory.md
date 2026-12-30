@@ -1,4 +1,4 @@
-# BUG-001 – Films Exist Without Inventory Copies
+## BUG-001 – Films Exist Without Inventory Copies
 
 ## 1. Bug Information
 
