@@ -1,0 +1,305 @@
+# P5 — Database SQL Testing
+# Structured YAML representation of Test-Strategy-Database-SQL-Testing.md
+
+project:
+  id: "P5"
+  name: "Database SQL Testing"
+  author: "Patibandla Yugala"
+  role: "ETL Test Engineer"
+  date: "November 2026"
+  version: "1.0"
+  status: "Final"
+
+objective: >
+  Validate database integrity, data consistency, and SQL functionality in the
+  MySQL Sakila sample database, and identify potential data-quality issues
+  through systematic manual testing.
+
+scope:
+  in_scope:
+    - "Data validation and integrity checks"
+    - "SQL query functionality: SELECT, JOIN, aggregate functions, and subqueries"
+    - "Database relationships and foreign key constraints"
+    - "Stored procedure testing"
+    - "Data format validation"
+    - "Business logic validation through data analysis"
+  out_of_scope:
+    - "Automated testing scripts"
+    - "Performance and load testing"
+    - "Security penetration testing"
+    - "Database optimization"
+    - "Schema design changes"
+
+test_approach:
+  methodology: "Manual testing using exploratory techniques and predefined structured test cases"
+  activities:
+    - id: "basic_data_validation"
+      name: "Basic Data Validation"
+      description: "Verify core data integrity and data formats."
+    - id: "relationship_testing"
+      name: "Relationship Testing"
+      description: "Validate joins and foreign key relationships."
+    - id: "constraint_testing"
+      name: "Constraint Testing"
+      description: "Test foreign key, NOT NULL, UNIQUE, and CHECK constraints where applicable."
+    - id: "aggregate_functions"
+      name: "Aggregate Functions"
+      description: "Verify SQL aggregate operations."
+    - id: "stored_procedures"
+      name: "Stored Procedures"
+      description: "Test pre-built database procedures."
+    - id: "advanced_queries"
+      name: "Advanced Queries"
+      description: "Validate complex SQL involving subqueries and multiple joins."
+  bug_hunting:
+    strategy: "Risk-focused bug hunting"
+    techniques:
+      - "Prioritize high-risk relationships and data-integrity areas."
+      - "Use LEFT JOIN queries to identify orphaned records."
+      - "Validate business logic through data analysis."
+      - "Document findings with supporting visual evidence."
+
+test_environment:
+  database:
+    product: "MySQL"
+    version: "8.0.45"
+    name: "Sakila"
+    type: "Sample DVD rental store database"
+  database_tool:
+    name: "MySQL Workbench"
+    version: "8.0.40"
+    purpose: "SQL query execution and testing"
+  documentation_format: "Markdown"
+  defect_tracking:
+    tool: "Jira"
+    project: "P5SQL"
+  focus_tables:
+    - "actor"
+    - "film"
+    - "customer"
+    - "rental"
+    - "payment"
+    - "inventory"
+    - "store"
+    - "staff"
+  dataset:
+    rentals: 16044
+    films: 1000
+    customers: 599
+    relationships: "Multiple one-to-many and many-to-many relationships"
+    database_features:
+      - "Stored procedures"
+      - "Triggers"
+      - "Views"
+    characteristics:
+      - "Real-world relational complexity"
+      - "Multiple table relationships"
+      - "Sufficient data volume for meaningful testing"
+      - "Pre-configured constraints and stored procedures"
+
+test_coverage:
+  total_test_cases: 20
+  blocks:
+    - block: 1
+      area: "Basic Data Validation"
+      test_case_count: 5
+      risk: "Low"
+      test_cases:
+        - id: "TC-001"
+          name: "Actor table data retrieval"
+        - id: "TC-002"
+          name: "Film count validation"
+        - id: "TC-003"
+          name: "Date format verification"
+        - id: "TC-004"
+          name: "Payment amount validation"
+        - id: "TC-005"
+          name: "Email format validation"
+    - block: 2
+      area: "JOINs & Relationships"
+      test_case_count: 5
+      risk: "High"
+      test_cases:
+        - id: "TC-006"
+          name: "Actor–Film many-to-many relationship"
+        - id: "TC-007"
+          name: "Customer–Rental aggregation"
+        - id: "TC-008"
+          name: "Payment–Rental orphan check"
+        - id: "TC-009"
+          name: "Film–Inventory relationship"
+        - id: "TC-010"
+          name: "Store–Manager relationship"
+    - block: 3
+      area: "Constraints & Integrity"
+      test_case_count: 4
+      risk: "Medium"
+      test_cases:
+        - id: "TC-011"
+          name: "Foreign key constraint testing"
+        - id: "TC-012"
+          name: "NOT NULL constraint verification"
+        - id: "TC-013"
+          name: "UNIQUE constraint validation"
+        - id: "TC-014"
+          name: "CHECK constraint testing"
+    - block: 4
+      area: "Aggregate Functions"
+      test_case_count: 3
+      risk: "Low"
+      test_cases:
+        - id: "TC-015"
+          name: "COUNT() with GROUP BY"
+        - id: "TC-016"
+          name: "SUM() and AVG() calculations"
+        - id: "TC-017"
+          name: "MIN() and MAX() range analysis"
+    - block: 5
+      area: "Stored Procedures"
+      test_case_count: 2
+      risk: "Medium"
+      test_cases:
+        - id: "TC-018"
+          name: "film_in_stock procedure"
+        - id: "TC-019"
+          name: "film_not_in_stock procedure"
+    - block: 6
+      area: "Advanced Queries"
+      test_case_count: 1
+      risk: "Medium"
+      test_cases:
+        - id: "TC-020"
+          name: "Complex subquery with filtering"
+
+entry_criteria:
+  - "MySQL 8.0 or later is installed and configured."
+  - "MySQL Workbench is installed."
+  - "The Sakila database is imported successfully."
+  - "Test case documentation is prepared."
+  - "A Jira project is created for defect tracking."
+
+exit_criteria:
+  - "All 20 test cases have been executed."
+  - "Test results are documented with screenshots."
+  - "Identified bugs are documented in Jira."
+  - "The test execution summary is completed."
+  - "The final test report is prepared."
+
+defect_management:
+  severity:
+    critical: "Data loss, database corruption, or system crash"
+    high: "Major functionality is broken and no workaround is available"
+    medium: "Functionality is impaired, but a workaround is available"
+    low: "Minor issues or cosmetic problems"
+  priority:
+    high: "Fix immediately"
+    medium: "Fix in the current cycle"
+    low: "Fix when time permits"
+  workflow:
+    - "Discover the issue during test execution."
+    - "Capture a screenshot and record a detailed description."
+    - "Assign severity and priority."
+    - "Create a Jira ticket with supporting evidence."
+    - "Retest after the fix is implemented (future activity)."
+  report_fields:
+    - "Summary"
+    - "Test Case ID"
+    - "Environment"
+    - "Steps to Reproduce"
+    - "Expected Result"
+    - "Actual Result"
+    - "Evidence"
+    - "Severity / Priority"
+    - "Recommendations"
+
+execution_process:
+  steps:
+    - "Open MySQL Workbench."
+    - "Connect to the Sakila database."
+    - "Execute the SQL query for the selected test case."
+    - "Review the Result Grid."
+    - "Compare the actual result with the expected result."
+    - "Capture a screenshot showing the PASS or FAIL result."
+    - "Save the screenshot using the TC-XXX naming convention."
+    - "Document the test result."
+    - "If the test fails, create a defect report."
+    - "Proceed to the next test case."
+  screenshots:
+    include: "Full Result Grid and column headers"
+    naming_convention: "TC-XXX_description_STATUS.jpg"
+    requirements:
+      - "Keep the executed query visible and results clear."
+      - "Use high-resolution screenshots with readable text."
+    directory: "test-results/screenshots/"
+  artifact_locations:
+    test_cases: "Database-Test-Cases.md"
+    sql_queries: "SQL-Test-Queries.sql"
+    bug_reports:
+      - "Bug-Reports.md"
+      - "Jira"
+    execution_summary: "Test-Execution-Summary.md"
+    screenshots: "test-results/screenshots/"
+
+risks_and_mitigation:
+  - risk: "Data inconsistency in Sakila"
+    impact: "Medium"
+    probability: "Low"
+    mitigation: "Use the official MySQL Sakila download."
+  - risk: "Query syntax errors"
+    impact: "Low"
+    probability: "Medium"
+    mitigation: "Test queries incrementally."
+  - risk: "Missing database constraints"
+    impact: "High"
+    probability: "Medium"
+    mitigation: "Identify missing constraints through testing and document recommendations for production environments."
+  - risk: "Incomplete test coverage"
+    impact: "Medium"
+    probability: "Low"
+    mitigation: "Follow the structured test plan."
+
+assumptions:
+  - "The Sakila database is properly installed and configured."
+  - "MySQL Workbench functions correctly."
+  - "The sample data represents realistic scenarios."
+  - "Database constraints may not fully enforce all business rules in the Sakila sample database."
+
+deliverables:
+  - "Test Strategy document"
+  - "Database-Test-Cases.md"
+  - "SQL-Test-Queries.sql"
+  - "20 test execution screenshots"
+  - "Bug-Reports.md and Jira records"
+  - "Test-Execution-Summary.md"
+  - "Database-Schema-Overview.md"
+  - "README.md"
+
+success_criteria:
+  coverage: "All 20 test cases executed"
+  documentation: "Complete test documentation"
+  evidence: "Screenshots available for all test cases"
+  defect_tracking: "Bugs properly documented"
+  quality: "Professional, portfolio-ready deliverables"
+
+skills_demonstrated:
+  - "Manual database testing methodology"
+  - "SQL proficiency: SELECT, JOIN, aggregate functions, and subqueries"
+  - "Data integrity validation"
+  - "Database constraint testing"
+  - "Stored procedure testing"
+  - "Bug identification and documentation"
+  - "Professional QA documentation"
+  - "Jira defect tracking"
+
+estimated_effort:
+  test_execution: "2–3 hours"
+  documentation: "1–2 hours"
+  bug_investigation_and_reporting: "Approximately 60 minutes"
+
+references:
+  - name: "MySQL 8.0 Documentation"
+    url: "https://dev.mysql.com/doc/"
+  - name: "Sakila Database Documentation"
+    url: "https://dev.mysql.com/doc/sakila/en/"
+  - name: "SQL best practices"
+    description: "Industry standards for manual database testing"
